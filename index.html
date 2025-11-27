@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Vehicle Service Manager</title>
+
+  <!-- Google font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- main stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a class="brand" href="#" aria-label="Vehicle Service Home">
+        <span class="logo" aria-hidden="true">🚗</span>
+        <span class="brand-text">Vehicle Service</span>
+      </a>
+
+      <nav class="nav" role="navigation" aria-label="Main Navigation">
+        <button class="nav-btn active" data-view="vehicles">Vehicles</button>
+        <button class="nav-btn" data-view="booking">Booking</button>
+        <button class="nav-btn" data-view="history">History</button>
+        <button class="nav-btn" data-view="dashboard">Dashboard</button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="mode" id="modeLabel" aria-hidden="true">Mode: api/local</div>
+        <button id="supportBtn" class="btn subtle" title="Help">Help</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid" role="main">
+    <!-- Vehicles column -->
+    <section id="view-vehicles" class="view column">
+      <div class="panel panel-lg">
+        <div class="panel-head spaced">
+          <h2 class="title">Vehicles</h2>
+          <div class="controls">
+            <input id="searchVehicle" class="input search" type="search" placeholder="Search by model, reg or owner" aria-label="Search vehicles" />
+            <select id="sortSelect" class="input select" aria-label="Sort vehicles">
+              <option value="newest">Newest</option>
+              <option value="model">Model A→Z</option>
+            </select>
+            <button id="newVehicleBtn" class="btn primary">+ New Vehicle</button>
+          </div>
+        </div>
+
+        <div id="vehicleList" class="grid-cards" aria-live="polite" aria-busy="false"></div>
+
+        <div id="emptyVehicles" class="empty" hidden>
+          <div class="empty-icon">🚘</div>
+          <div>
+            <div class="empty-title">No vehicles</div>
+            <div class="muted">Add your first vehicle with <strong>+ New Vehicle</strong>.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- History table compact -->
+      <div class="panel panel-sm">
+        <h3 class="title-sm">Service History</h3>
+        <div class="table-wrap">
+          <table id="historyTable" class="table" aria-label="Service history table">
+            <thead><tr><th>Vehicle</th><th>Date</th><th>Type</th><th>Notes</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right column -->
+    <aside class="column right-col">
+      <div class="panel panel-md">
+        <h3 class="title-sm">New Booking</h3>
+        <form id="bookingForm" class="form-stack" aria-label="Booking form">
+          <label class="field"><span>Vehicle</span><select id="bookingVehicle" required></select></label>
+          <div class="row">
+            <label class="field"><span>Service Date</span><input id="serviceDate" type="date" required /></label>
+            <label class="field"><span>Service Type</span><select id="serviceType"><option>Maintenance</option><option>Repair</option><option>Inspection</option></select></label>
+          </div>
+          <label class="field"><span>Notes</span><textarea id="notes" rows="3" placeholder="Describe fault or details"></textarea></label>
+
+          <div class="form-actions">
+            <button type="reset" class="btn subtle">Reset</button>
+            <button class="btn primary" id="bookBtn">Book Service</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel panel-sm">
+        <h3 class="title-sm">Upcoming</h3>
+        <div id="upcomingList" class="list-compact"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">© <span id="year"></span> Vehicle Service — Built with HTML, CSS & JS</div>
+  </footer>
+
+  <!-- Modal for Add/Edit Vehicle -->
+  <div id="vehicleModal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="vehicleModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="vehicleModalTitle">Add Vehicle</h3>
+        <button id="modalClose" class="btn subtle" aria-label="Close">✕</button>
+      </div>
+      <form id="vehicleForm" class="form-stack" autocomplete="off">
+        <input type="hidden" id="vehicleId" />
+        <label class="field"><span>Owner</span><input id="owner" required /></label>
+        <label class="field"><span>Make / Model</span><input id="model" required /></label>
+        <label class="field"><span>Registration No</span><input id="reg" required /></label>
+        <div class="row">
+          <label class="field"><span>Last Service</span><input id="lastService" type="date" /></label>
+          <label class="field"><span>Interval (months)</span><input id="interval" type="number" min="1" value="6" /></label>
+        </div>
+        <div class="form-actions">
+          <button type="button" id="cancelVehicle" class="btn subtle">Cancel</button>
+          <button type="submit" id="saveVehicleBtn" class="btn primary">Save Vehicle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- toast & confirm -->
+  <div id="toast" class="toast" aria-live="polite" hidden></div>
+
+  <div id="confirm" class="confirm" hidden>
+    <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirmText">
+      <div id="confirmText" style="font-size:15px;color:#0f172a;line-height:1.35;padding:6px 0;">Are you sure?</div>
+      <div class="confirm-actions" style="margin-top:14px">
+        <button id="confirmNo" class="btn subtle">Cancel</button>
+        <button id="confirmYes" class="btn primary">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="js/app.js"></script>
+</body>
+</html>
